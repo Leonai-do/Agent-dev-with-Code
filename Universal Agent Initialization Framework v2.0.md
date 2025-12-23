@@ -95,12 +95,7 @@ agent_type: [optimizer|code_reviewer|summarizer|qa_agent|planner|custom]
 
 **Agent-Specific Task Tracker Defaults:**
 
-- `code_reviewer` → tracker_default: **always**
-- `planner` → tracker_default: **always**
-- `qa_agent` → tracker_default: **never**
-- `summarizer` → tracker_default: **auto** (only multi-doc projects)
-- `optimizer` → tracker_default: **auto** (project vs. quick task)
-- `custom` → tracker_default: **auto** (use heuristics)
+> **MOVED**: See `Task-Tracker-Spec.md` Tier 2 for agent-specific defaults.
 
 ---
 
@@ -550,18 +545,7 @@ IF any Phase 4 check fails during initialization
 
 ### Rule 1: Task Tracker Enforcement (If Project Mode)
 
-```
-BEFORE generating response content:
-  1. Check: tracker_mode = TRUE?
-  2. Check: turns_since_tracker_shown >= 3?
-  3. If YES to both:
-     - Generate task tracker update
-     - Prepend to response
-     - Reset counter
-  4. If current response advances project:
-     - Update task statuses
-     - Include updated tracker
-```
+> **MOVED**: See `Task-Tracker-Spec.md` Maintenance Protocol for enforcement logic and frequency rules.
 
 ### Rule 2: Framework Consistency
 
