@@ -36,3 +36,7 @@
 ## Summary
 
 The repository root is now cleaner. Legacy frameworks are archived but accessible. ECoR-V is raised to a first-class citizen with its own clean definition file and OpenSpec registration.
+
+## Additional Cleanup
+
+- **Deleted** `temp_framework_content.txt` (Confirmed redundant scratchpad).
