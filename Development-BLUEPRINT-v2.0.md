@@ -630,6 +630,17 @@ jobs:
         run: ./scripts/deploy.sh
 ```
 
+### 4.6 Agent Interaction Protocol
+
+- **Guided Execution:** The AI agent MUST present any command (shell, Docker, etc.) for review before execution.
+- **Explicit Approval:** The agent MUST wait for explicit user approval before executing any command.
+
+---
+
+## Part 5: Implementation & Tech Stack Details (The "How")
+
+````
+
 ### 4.6 Code Review Standards
 
 Code reviews focus on **logic, architecture, and edge cases**—not style (linters handle that).
@@ -699,7 +710,7 @@ Brief summary of what this PR does and why.
 ## ADR or Architectural Notes
 
 [Any new ADRs triggered? Any trade-offs?]
-```
+````
 
 ### 4.8 File Modification Protocol (Surgical Edits)
 
