@@ -1,10 +1,11 @@
 # The Comprehensive Software Development Blueprint v2.0
+
 ## A Unified Framework for Multi-Stack Development
 
 **Document Version:** 2.0.0  
 **Last Updated:** November 14, 2025  
 **Status:** Official Constitution for All SWE Work  
-**Maintainer:** Software Development Team  
+**Maintainer:** Software Development Team
 
 ---
 
@@ -85,9 +86,10 @@ All systems **must be deterministic** by design:
 
 ### 2.1 The Spec-Driven Development (SDD) Framework
 
-**Spec-Driven Development is the foundation of all work.** It precedes and sits *above* TDD:
+**Spec-Driven Development is the foundation of all work.** It precedes and sits _above_ TDD:
 
 #### Phase 0: Intake & Refinement
+
 1. **Accept a GitHub Issue** (every change must start here).
 2. **Clarify the goal** through conversation or requirements gathering.
 3. **Write a minimal PRD or FR list** that includes:
@@ -97,7 +99,9 @@ All systems **must be deterministic** by design:
    - Edge cases and error scenarios.
 
 #### Phase 1: Design & Specify
+
 1. **Write the specification document** (`docs/requirements.md` or equivalent):
+
    - High-level overview of the feature.
    - Functional requirements (FR-001, FR-002, ...) linked to user stories.
    - Non-functional requirements (latency, throughput, consistency).
@@ -118,7 +122,9 @@ All systems **must be deterministic** by design:
    ```
 
 #### Phase 2: Planning
+
 1. **Create `docs/plan.md`** that breaks requirements into **testable, implementable tasks:**
+
    - Group tasks into **phases** (e.g., Core Entities → API Layer → UI Integration).
    - Each task should be completable in 1–4 hours.
    - Link each task explicitly to related FRs.
@@ -127,7 +133,9 @@ All systems **must be deterministic** by design:
 2. **Create test specs** (`tests/[feature].spec.md`) that outline what tests must exist and what they verify, mapped 1:1 to FRs.
 
 #### Phase 3: Implementation (TDD-First)
+
 1. **Write failing tests first** (TDD cycle):
+
    - Create test file(s) with failing tests for each task.
    - Use **TEST-XXX IDs** tied to FR-XXX.
    - Tests should verify contract, not implementation detail.
@@ -137,17 +145,20 @@ All systems **must be deterministic** by design:
 3. **Ensure all tests pass locally** before committing.
 
 #### Phase 4: Integration & Validation
+
 1. **Lint → Test → Build → Deploy** gates (immutable CI/CD pipeline).
 2. **Update spec** if implementation discovers gaps or edge cases.
 3. **Write ADRs** for any deviations from the plan.
 
 #### Phase 5: Documentation & Release
+
 1. **README.md** reflects current state and usage.
 2. **API documentation** auto-generated from spec.
 3. **CHANGELOG.md** documents user-facing changes.
 4. **decisions.md** updated with any new ADRs.
 
 **Why Spec-Driven First?**
+
 - Surfaces assumptions and ambiguities before coding.
 - Prevents "I thought you meant X" problems mid-sprint.
 - Spec becomes the shared source of truth across teams.
@@ -165,6 +176,7 @@ Red → Green → Refactor → Repeat
 #### The Cycle
 
 1. **Red:** Write a **failing test** that describes the expected behavior.
+
    - Test should use domain language, not implementation details.
    - Focus on **what**, not **how**.
    - Example:
@@ -178,6 +190,7 @@ Red → Green → Refactor → Repeat
      ```
 
 2. **Green:** Write **minimal code** to make the test pass.
+
    - Don't over-engineer; just make it pass.
    - Example:
      ```python
@@ -190,6 +203,7 @@ Red → Green → Refactor → Repeat
      ```
 
 3. **Refactor:** **Improve the code** without changing behavior.
+
    - Extract functions, consolidate logic, improve naming.
    - Ensure all tests still pass.
    - Example: Add validation, error handling, type hints.
@@ -203,6 +217,7 @@ Red → Green → Refactor → Repeat
 - **E2E tests:** Slowest, test full user workflows. Run 10s per second. Use sparingly.
 
 **Test Pyramid (Recommended Ratio):**
+
 ```
         ▲ E2E Tests (10-15%)
        /\
@@ -225,13 +240,16 @@ Red → Green → Refactor → Repeat
 **Feature: User Registration**
 
 **Step 1: Write Spec (docs/requirements.md)**
+
 ```markdown
 # User Registration Feature
 
 ## FR-001: Register with Email & Password
+
 As a new user, I want to register with an email and password so I can access the platform.
 
 ### Acceptance Criteria
+
 - WHEN user submits email and password via POST /api/v1/auth/register
 - THEN the system SHALL validate the email format
 - AND the system SHALL validate the password (min 8 chars, 1 uppercase, 1 number)
@@ -241,46 +259,56 @@ As a new user, I want to register with an email and password so I can access the
 - AND the system SHALL send a confirmation email
 
 ## FR-002: Prevent Duplicate Registrations
+
 - WHEN user submits an email that already exists
 - THEN the system SHALL return a 409 Conflict with error message "Email already registered"
 
 ## Error Scenarios
+
 - Invalid email format → 400 Bad Request
 - Password too weak → 400 Bad Request
 - Database error → 500 Internal Server Error (log stack trace, return generic error)
 ```
 
 **Step 2: Write Plan (docs/plan.md)**
+
 ```markdown
 # Implementation Plan: User Registration
 
 ## Phase 1: Domain Layer
+
 - [ ] 1.1 Create User domain entity with email and password fields
 - [ ] 1.2 Add password validation logic (min 8, uppercase, number)
 - [ ] 1.3 Add email validation logic
 
 ## Phase 2: Application Layer
+
 - [ ] 2.1 Create RegisterUserUseCase service
 - [ ] 2.2 Implement bcrypt hashing
 
 ## Phase 3: API Adapter
+
 - [ ] 3.1 Create POST /api/v1/auth/register endpoint
 - [ ] 3.2 Add request/response schema validation
 
 ## Phase 4: Persistence Layer
+
 - [ ] 4.1 Create User repository with save() method
 - [ ] 4.2 Add email uniqueness index to database
 
 ## Phase 5: Testing
+
 - [ ] 5.1 Integration test: successful registration
 - [ ] 5.2 Integration test: duplicate email rejection
 
 ## Phase 6: Documentation
+
 - [ ] 6.1 Update API spec
 - [ ] 6.2 Add README section on authentication
 ```
 
 **Step 3: Write Failing Tests (tests/auth/registration.spec.py)**
+
 ```python
 # TEST-001: Domain validation
 def test_create_user_with_valid_credentials():
@@ -321,6 +349,7 @@ def test_register_endpoint_returns_201(client):
 ```
 
 **Step 4: Implement (Green phase)**
+
 ```python
 # domain/user.py
 class User:
@@ -372,6 +401,7 @@ async def register(request: RegisterRequest, use_case: RegisterUserUseCase = Dep
 ```
 
 **Step 5: Commit with Spec-Linked Message**
+
 ```
 feat(auth): add user registration endpoint
 
@@ -391,18 +421,18 @@ Tests: TEST-001, TEST-002, TEST-003
 
 ### 3.1 Problem Types & Default Stacks
 
-| Problem Type | Primary Use Case | Default Frontend | Default Backend | CMS/Content | Comments |
-|---|---|---|---|---|---|
-| **Web Application** | Interactive, app-like SPA/SSR | NextJS 15+ with React + TypeScript + Vite | FastAPI + PostgreSQL | N/A | Choose NextJS for dynamic apps, Astro for content-heavy. |
-| **Content-Heavy Website** | Marketing, docs, blogs (static/minimal JS) | **Astro** + islands (optional React/Vue for interactivity) | FastAPI REST or Strapi headless | WordPress + wpGraphQL OR Strapi | Use Astro for <100 kB JS bundle; pair with CMS for editorial workflows. |
-| **Mobile Application** | iOS/Android (native experience) | **Flutter** (Dart) | FastAPI for Python; NodeJS Express/Fastify if JS code-sharing desired | N/A (if standalone); Strapi if content-driven | Flutter enables single codebase for iOS/Android + desktop. |
-| **Desktop Application** | Windows/macOS/Linux native client | **Flutter Desktop** OR Electron + React | FastAPI or NodeJS | N/A | Flutter for consistent cross-platform UI; Electron for web-tech reuse. |
-| **Agentic AI Tool / LLM Service** | Agent orchestration, RAG, inference | NextJS (for UI dashboards) | **FastAPI** + LangGraph + Vector DB (Milvus) + Ollama/OpenAI | N/A (if data-heavy, use Strapi for knowledge base) | Python ecosystem critical for AI; FastAPI scales for LLM calls. |
-| **Headless CMS / Content Platform** | Content modeling & delivery for multiple frontends | N/A (headless) | **Strapi 5** (Node-based, TypeScript, GraphQL + REST) OR WordPress + wpGraphQL | **Strapi 5** or **WordPress** | Strapi for custom models + plugins; WordPress for ecosystem + plugins. |
-| **Learning Management System** | Education, training, online courses | Custom React app OR Moodle LMS UI | **Moodle 5.0** with AI support OR FastAPI + Moodle plugin architecture | **Moodle** (integrated) | Moodle for out-of-box LMS; extend with plugins. |
-| **Real-Time Collaboration** | Live editing, notifications, presence | NextJS or React (with WebSocket) | **NodeJS** (Socket.io, Fastify) + Redis (pub/sub) | N/A | NodeJS shines for event-driven, real-time apps; Celery too heavy. |
-| **Data Pipeline / Batch Processing** | ETL, scheduled jobs, async work | N/A (internal tools only) | **FastAPI + Celery + Redis** OR **NodeJS + Bull** | N/A | FastAPI + Celery for heavy Python workloads; Bull for Node. |
-| **Public API / Microservice** | RESTful or GraphQL API for external consumers | N/A | **FastAPI** (REST) or **Strapi** (GraphQL) or **NodeJS** (mixed) | N/A (if internal content) | Choose REST for simplicity + caching; GraphQL for flexibility. |
+| Problem Type                         | Primary Use Case                                   | Default Frontend                                           | Default Backend                                                                | CMS/Content                                        | Comments                                                                |
+| ------------------------------------ | -------------------------------------------------- | ---------------------------------------------------------- | ------------------------------------------------------------------------------ | -------------------------------------------------- | ----------------------------------------------------------------------- |
+| **Web Application**                  | Interactive, app-like SPA/SSR                      | NextJS 15+ with React + TypeScript + Vite                  | FastAPI + PostgreSQL                                                           | N/A                                                | Choose NextJS for dynamic apps, Astro for content-heavy.                |
+| **Content-Heavy Website**            | Marketing, docs, blogs (static/minimal JS)         | **Astro** + islands (optional React/Vue for interactivity) | FastAPI REST or Strapi headless                                                | WordPress + wpGraphQL OR Strapi                    | Use Astro for <100 kB JS bundle; pair with CMS for editorial workflows. |
+| **Mobile Application**               | iOS/Android (native experience)                    | **Flutter** (Dart)                                         | FastAPI for Python; NodeJS Express/Fastify if JS code-sharing desired          | N/A (if standalone); Strapi if content-driven      | Flutter enables single codebase for iOS/Android + desktop.              |
+| **Desktop Application**              | Windows/macOS/Linux native client                  | **Flutter Desktop** OR Electron + React                    | FastAPI or NodeJS                                                              | N/A                                                | Flutter for consistent cross-platform UI; Electron for web-tech reuse.  |
+| **Agentic AI Tool / LLM Service**    | Agent orchestration, RAG, inference                | NextJS (for UI dashboards)                                 | **FastAPI** + LangGraph + Vector DB (Milvus) + Ollama/OpenAI                   | N/A (if data-heavy, use Strapi for knowledge base) | Python ecosystem critical for AI; FastAPI scales for LLM calls.         |
+| **Headless CMS / Content Platform**  | Content modeling & delivery for multiple frontends | N/A (headless)                                             | **Strapi 5** (Node-based, TypeScript, GraphQL + REST) OR WordPress + wpGraphQL | **Strapi 5** or **WordPress**                      | Strapi for custom models + plugins; WordPress for ecosystem + plugins.  |
+| **Learning Management System**       | Education, training, online courses                | Custom React app OR Moodle LMS UI                          | **Moodle 5.0** with AI support OR FastAPI + Moodle plugin architecture         | **Moodle** (integrated)                            | Moodle for out-of-box LMS; extend with plugins.                         |
+| **Real-Time Collaboration**          | Live editing, notifications, presence              | NextJS or React (with WebSocket)                           | **NodeJS** (Socket.io, Fastify) + Redis (pub/sub)                              | N/A                                                | NodeJS shines for event-driven, real-time apps; Celery too heavy.       |
+| **Data Pipeline / Batch Processing** | ETL, scheduled jobs, async work                    | N/A (internal tools only)                                  | **FastAPI + Celery + Redis** OR **NodeJS + Bull**                              | N/A                                                | FastAPI + Celery for heavy Python workloads; Bull for Node.             |
+| **Public API / Microservice**        | RESTful or GraphQL API for external consumers      | N/A                                                        | **FastAPI** (REST) or **Strapi** (GraphQL) or **NodeJS** (mixed)               | N/A (if internal content)                          | Choose REST for simplicity + caching; GraphQL for flexibility.          |
 
 ### 3.2 Stack Selection Flowchart
 
@@ -453,6 +483,7 @@ These rules apply **globally** to all projects under this Constitution.
 ### 4.1 Development Environment
 
 - **All commands, scripts, and development activities MUST execute within WSL2 Ubuntu (Linux subsystem for Windows).**
+
   - WSL2 ensures consistency, avoids Windows path issues, and uses native Linux tooling.
   - IDE integration: Use VSCode or Cursor on Windows to connect to WSL2 backend.
 
@@ -464,11 +495,13 @@ These rules apply **globally** to all projects under this Constitution.
 ### 4.2 Issue-First Workflow (GitHub)
 
 - **All work begins with a GitHub Issue.**
+
   - Issue title: `[TYPE] Brief description` (e.g., `[feat] user registration`, `[fix] optimize diff algorithm`).
   - Issue body: problem statement, acceptance criteria, links to related issues.
   - Issue is the "source of truth" for scope and success criteria.
 
 - **Branching convention:** Create a branch from `main` with name `<type>/<issue-number>-<slug>`.
+
   - Example: `feat/142-user-registration`, `fix/88-memory-leak`, `docs/95-api-guide`.
   - Branch must be tied to a GitHub Issue number.
 
@@ -477,11 +510,13 @@ These rules apply **globally** to all projects under this Constitution.
 ### 4.3 Test-Driven Development (Mandatory)
 
 - **All new code MUST be developed test-first (TDD).**
+
   - Write failing test(s) before implementation.
   - Tests must pass before merging.
   - Existing tests must not be broken.
 
 - **Test coverage:**
+
   - Aim for >80% coverage on critical domains.
   - 100% coverage of business logic and error paths.
   - UI/presentation layers can have lower coverage (>60%) but must test interactions and state changes.
@@ -505,6 +540,7 @@ All commits **MUST follow Conventional Commits** specification:
 **Types:** `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `chore`, `ci`, `build`.
 
 **Example:**
+
 ```
 feat(auth): add email verification flow
 
@@ -518,6 +554,7 @@ Closes #142
 ```
 
 **Mandatory suffix:** `[Test-Tier:X]` where X ∈ {0, 1, 2, 3}:
+
 - **Tier 0:** No tests added/changed (docs, config, infra). Should be rare.
 - **Tier 1:** Only unit tests (<10 tests, <100 LOC); low-risk changes.
 - **Tier 2:** Mix of unit and integration tests; moderate-risk business logic.
@@ -532,28 +569,33 @@ Lint → Test → Build → Deploy
 ```
 
 **Stage 1: Lint**
+
 - Enforce code style and common errors.
 - Tools: `ruff` (Python), `ESLint` + `Prettier` (JavaScript/TypeScript).
 - **Failure stops the pipeline; cannot merge with lint errors.**
 
 **Stage 2: Test**
+
 - Run all unit and integration tests.
 - Minimum coverage threshold must be met.
 - **Failure stops the pipeline; cannot merge with failing tests.**
 
 **Stage 3: Build**
+
 - Build Docker image (if containerized).
 - Build frontend bundle (if applicable).
 - Run type checker (`mypy`, `tsc --noEmit`).
 - **Failure stops the pipeline; cannot deploy broken builds.**
 
 **Stage 4: Deploy**
+
 - Tag Docker image with commit SHA and version.
 - Push to registry.
 - Deploy to staging or production (via CD).
 - Run smoke tests post-deployment.
 
 **GitHub Actions Configuration:**
+
 ```yaml
 name: CI/CD Pipeline
 on: [push, pull_request]
@@ -593,6 +635,7 @@ jobs:
 Code reviews focus on **logic, architecture, and edge cases**—not style (linters handle that).
 
 **Reviewer's Checklist:**
+
 - Does the code implement the spec correctly?
 - Are edge cases and error scenarios handled?
 - Does it follow Clean Architecture principles?
@@ -602,7 +645,8 @@ Code reviews focus on **logic, architecture, and edge cases**—not style (linte
 - Is the commit message clear and linked to an issue?
 
 **Author's Responsibility:**
-- PR description must explain *why* the change exists, not just *what* it does.
+
+- PR description must explain _why_ the change exists, not just _what_ it does.
 - Link to the GitHub Issue and any related ADRs.
 - Acknowledge any trade-offs or open questions.
 
@@ -612,27 +656,33 @@ Code reviews focus on **logic, architecture, and edge cases**—not style (linte
 
 ```markdown
 ## Related Issue
+
 Closes #<issue-number>
 
 ## Description
+
 Brief summary of what this PR does and why.
 
 ## Type of Change
+
 - [ ] New feature (non-breaking)
 - [ ] Bug fix (non-breaking)
 - [ ] Breaking change
 - [ ] Documentation update
 
 ## Changes Made
+
 - Bullet point of changes
 - With emphasis on what changed and why
 
 ## Testing
+
 - How was this tested? (unit tests, integration tests, manual?)
 - Test coverage before/after
 - Any edge cases tested?
 
 ## Checklist
+
 - [ ] Tests pass locally (`npm test`, `pytest`)
 - [ ] Code lints (`npm run lint`, `ruff check`)
 - [ ] TypeScript compiles without errors (`tsc --noEmit`)
@@ -643,9 +693,11 @@ Brief summary of what this PR does and why.
 - [ ] No hardcoded secrets, API keys, or credentials
 
 ## Screenshots (if UI change)
+
 [Add screenshots of before/after if applicable]
 
 ## ADR or Architectural Notes
+
 [Any new ADRs triggered? Any trade-offs?]
 ```
 
@@ -671,6 +723,7 @@ Brief summary of what this PR does and why.
 **When to use:** Interactive single-page apps, dashboards, authenticated portals, real-time interfaces.
 
 **Key characteristics:**
+
 - **Framework:** NextJS 15+ (App Router, Server Components, Incremental Static Regeneration).
 - **Language:** TypeScript (strict mode, `noImplicitAny`, `strictNullChecks`).
 - **Styling:** Tailwind CSS + custom CSS variables for theming.
@@ -680,6 +733,7 @@ Brief summary of what this PR does and why.
 - **Testing:** Vitest for unit/component tests; Playwright for E2E.
 
 **Project Structure:**
+
 ```
 nextjs-app/
 ├── app/                        # NextJS App Router
@@ -709,6 +763,7 @@ nextjs-app/
 ```
 
 **Tailwind CSS + CSS Variables:**
+
 ```javascript
 // tailwind.config.js
 module.exports = {
@@ -736,6 +791,7 @@ module.exports = {
 ```
 
 **Zustand Store Pattern:**
+
 ```typescript
 // state/auth.store.ts
 import { create } from "zustand";
@@ -764,6 +820,7 @@ export const useAuthStore = create<AuthState>()(
 ```
 
 **API Integration Pattern (Server Actions):**
+
 ```typescript
 // app/actions/auth.ts
 "use server";
@@ -789,6 +846,7 @@ export async function loginUser(email: string, password: string) {
 **When to use:** Marketing sites, documentation, blogs, portfolio sites—anything where static HTML + selective interactivity is desired.
 
 **Key characteristics:**
+
 - **Island Architecture:** HTML by default; JavaScript only where needed (components with `client:load`, `client:idle`, etc.).
 - **Build-time rendering:** Pages generated at build time; no client-side hydration overhead.
 - **Framework mixing:** Use React, Vue, Svelte in the same Astro project.
@@ -796,6 +854,7 @@ export async function loginUser(email: string, password: string) {
 - **Performance:** <5 kB JavaScript by default; 40x faster builds than Gatsby.
 
 **Project Structure:**
+
 ```
 astro-site/
 ├── src/
@@ -822,6 +881,7 @@ astro-site/
 ```
 
 **Content Collections (Type-Safe Content):**
+
 ```typescript
 // src/content/config.ts
 import { defineCollection, z } from "astro:content";
@@ -859,6 +919,7 @@ const { Content } = await post.render();
 ```
 
 **React Island (Interactive Component):**
+
 ```astro
 <!-- src/components/Counter.astro -->
 ---
@@ -875,6 +936,7 @@ import CounterComponent from "./CounterComponent.tsx";
 **When to use:** Cross-platform mobile apps, desktop applications, embedded systems.
 
 **Key characteristics:**
+
 - **Language:** Dart (similar to Java/Kotlin but more expressive).
 - **Rendering:** Direct-to-pixel rendering via Skia engine; no platform-specific widgets.
 - **Performance:** Compiles to native ARM code; performance near native.
@@ -883,6 +945,7 @@ import CounterComponent from "./CounterComponent.tsx";
 - **Testing:** Flutter test framework + Mockito for mocks.
 
 **Project Structure:**
+
 ```
 flutter_app/
 ├── lib/
@@ -902,6 +965,7 @@ flutter_app/
 ```
 
 **State Management (Riverpod):**
+
 ```dart
 // lib/providers/user_provider.dart
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -935,6 +999,7 @@ class UserProfile extends ConsumerWidget {
 **When to use:** Microservices, APIs, AI/LLM backends, data-heavy applications.
 
 **Key characteristics:**
+
 - **Framework:** FastAPI (async, modern, auto-generated OpenAPI docs).
 - **Database:** PostgreSQL + SQLAlchemy ORM + Alembic migrations.
 - **Async:** Native async/await; non-blocking I/O via `asyncio`.
@@ -944,6 +1009,7 @@ class UserProfile extends ConsumerWidget {
 - **Async jobs:** Celery + Redis for background tasks.
 
 **Project Structure:**
+
 ```
 fastapi_app/
 ├── app/
@@ -981,6 +1047,7 @@ fastapi_app/
 ```
 
 **Pydantic Configuration & Validation:**
+
 ```python
 # app/config.py
 from pydantic_settings import BaseSettings
@@ -1010,6 +1077,7 @@ class User(BaseModel):
 ```
 
 **API Endpoints with Error Handling:**
+
 ```python
 # app/api/routes/users.py
 from fastapi import APIRouter, Depends, HTTPException, status
@@ -1023,7 +1091,7 @@ async def create_user(
 ) -> UserResponse:
     """
     Create a new user.
-    
+
     **Endpoint Spec (FR-001):**
     - POST /api/v1/users
     - Request: {"email": "user@example.com", "name": "Alice"}
@@ -1046,6 +1114,7 @@ async def create_user(
 ```
 
 **Structured JSON Logging:**
+
 ```python
 # app/logging_config.py
 import json
@@ -1075,6 +1144,7 @@ logging.getLogger().handlers[0].setFormatter(JSONFormatter())
 ```
 
 **Alembic Migrations (Database Schema Changes):**
+
 ```bash
 # Initialize Alembic
 alembic init migrations
@@ -1090,6 +1160,7 @@ alembic downgrade -1
 ```
 
 **Celery + Redis for Async Tasks:**
+
 ```python
 # app/tasks/email_tasks.py
 from celery import Celery, shared_task
@@ -1118,6 +1189,7 @@ async def create_user(...):
 **When to use:** Full-stack JavaScript projects, real-time apps, when code-sharing with frontend is valuable.
 
 **Key characteristics:**
+
 - **Framework:** Fastify (modern, fast) or Express (mature, extensive ecosystem).
 - **Language:** TypeScript (strict mode).
 - **Runtime:** Node 20+ (LTS).
@@ -1127,6 +1199,7 @@ async def create_user(...):
 - **Task Queue:** Bull (Redis-backed) or BullMQ for job queues.
 
 **Project Structure:**
+
 ```
 nodejs_app/
 ├── src/
@@ -1149,6 +1222,7 @@ nodejs_app/
 ```
 
 **Fastify Setup:**
+
 ```typescript
 // src/server.ts
 import Fastify from "fastify";
@@ -1176,6 +1250,7 @@ export default app;
 **When to use:** Content modeling + API generation, multi-channel content delivery, editor workflows.
 
 **Key characteristics:**
+
 - **Language:** TypeScript (100% codebase migration in Strapi 5).
 - **APIs:** Automatic REST and GraphQL from content models.
 - **Customization:** Plugin architecture; custom controllers, services, hooks.
@@ -1183,6 +1258,7 @@ export default app;
 - **Ecosystem:** Marketplace for plugins (SEO, comments, analytics, auth integrations).
 
 **Strapi 5 Plugin Architecture:**
+
 ```typescript
 // src/plugins/custom-plugin/server/register.ts
 export default ({ strapi }) => {
@@ -1195,6 +1271,7 @@ export default ({ strapi }) => {
 ```
 
 **Content Type Definition (Strapi UI or Code):**
+
 ```typescript
 // src/api/blog-post/content-types/blog-post/schema.json
 {
@@ -1212,6 +1289,7 @@ export default ({ strapi }) => {
 ```
 
 **GraphQL Query (wpGraphQL or Strapi):**
+
 ```graphql
 query GetBlogPosts {
   blogPosts(pagination: { limit: 10 }, sort: "publishedAt:desc") {
@@ -1239,12 +1317,14 @@ query GetBlogPosts {
 #### Docker & Containerization
 
 **Docker Image Best Practices:**
+
 - Use **multi-stage builds** to reduce image size.
 - Run containers as **non-root** user.
 - Pin base image versions (e.g., `node:20-alpine`, not `node:latest`).
 - Minimize layers; use `.dockerignore` to exclude unnecessary files.
 
 **Dockerfile Example (FastAPI):**
+
 ```dockerfile
 # Stage 1: Builder
 FROM python:3.12-slim as builder
@@ -1266,6 +1346,7 @@ CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
 #### Portainer (Container Management)
 
 **Use Portainer for:**
+
 - Unified management of Docker and Kubernetes environments.
 - Visual deployment of containers and stacks.
 - Access control (RBAC) and SSO integration.
@@ -1274,6 +1355,7 @@ CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
 #### Database Management
 
 **PostgreSQL Best Practices:**
+
 - Use **connection pooling** (PgBouncer or pgpool).
 - Enable **WAL-based replication** for high availability.
 - Regular **VACUUM** and index maintenance.
@@ -1281,6 +1363,7 @@ CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
 - Enable **SSL connections** from clients.
 
 **Alembic Migrations (Version Control for Schema):**
+
 - All schema changes go through Alembic, never direct SQL.
 - Migrations are reversible (supports `upgrade` and `downgrade`).
 - Test migrations on staging before production.
@@ -1288,6 +1371,7 @@ CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
 #### Redis (Caching & Session Store)
 
 **Use Redis for:**
+
 - **Session storage:** Fast, distributed session management.
 - **Result caching:** Cache expensive query results.
 - **Pub/Sub messaging:** Real-time event broadcasting.
@@ -1295,6 +1379,7 @@ CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
 - **Rate limiting:** Token bucket algorithm for API quotas.
 
 **Redis Connection Pattern:**
+
 ```python
 # app/infrastructure/cache.py
 import redis
@@ -1331,12 +1416,12 @@ async def set_cached(key: str, value: str, ttl: int = 3600):
 
 **Layer Responsibilities:**
 
-| Layer | Responsibility | Example |
-|---|---|---|
-| **Domain** | Pure business logic; entities, value objects, aggregates. | User entity, password validation rule, transfer logic. |
-| **Application** | Use cases; orchestrate domain logic and repositories. | RegisterUserUseCase calls User.create() and UserRepository.save(). |
-| **Infrastructure** | Technical implementations; database, external APIs, file systems. | UserRepository (PostgreSQL), EmailService (AWS SES). |
-| **Adapters** | Convert between formats; HTTP handlers, presenters, CLI. | REST endpoint maps JSON to UserDTO → Use case → Domain. |
+| Layer              | Responsibility                                                    | Example                                                            |
+| ------------------ | ----------------------------------------------------------------- | ------------------------------------------------------------------ |
+| **Domain**         | Pure business logic; entities, value objects, aggregates.         | User entity, password validation rule, transfer logic.             |
+| **Application**    | Use cases; orchestrate domain logic and repositories.             | RegisterUserUseCase calls User.create() and UserRepository.save(). |
+| **Infrastructure** | Technical implementations; database, external APIs, file systems. | UserRepository (PostgreSQL), EmailService (AWS SES).               |
+| **Adapters**       | Convert between formats; HTTP handlers, presenters, CLI.          | REST endpoint maps JSON to UserDTO → Use case → Domain.            |
 
 **Example: User Registration Flow**
 
@@ -1396,9 +1481,11 @@ async def register_user(request: RegisterRequest, db: Session = Depends(get_db))
 **Ports** are interfaces; **adapters** implement them.
 
 **Inbound Ports (driven by external actors):**
+
 - HTTP handlers, CLI commands, message listeners.
 
 **Outbound Ports (driven by the application):**
+
 - Database repositories, external API clients, email services.
 
 **Example:**
@@ -1469,11 +1556,13 @@ def test_register_user():
 ### 7.1 Python (PEP 8 Extended)
 
 **Tool Chain:**
+
 - **Linter:** `ruff` (fast, comprehensive).
 - **Formatter:** `black` or `ruff format` (88-char line length).
 - **Type Checker:** `mypy` (strict mode).
 
 **Style Rules:**
+
 - **Line Length:** 88 characters (enforced by Black).
 - **Indentation:** 4 spaces.
 - **Naming:** `snake_case` for functions/variables, `PascalCase` for classes, `UPPER_SNAKE_CASE` for constants.
@@ -1482,6 +1571,7 @@ def test_register_user():
 - **Type Hints:** Mandatory on all function signatures and class attributes.
 
 **Example:**
+
 ```python
 """Module for managing user accounts.
 
@@ -1543,6 +1633,7 @@ class UserManager:
 ```
 
 **pyproject.toml:**
+
 ```toml
 [tool.ruff]
 line-length = 88
@@ -1563,12 +1654,14 @@ disallow_untyped_defs = true
 ### 7.2 JavaScript / TypeScript (NextJS, React, Astro)
 
 **Tool Chain:**
+
 - **Linter:** ESLint with TypeScript support.
 - **Formatter:** Prettier (80-char line length).
 - **Type Checker:** TypeScript (strict mode).
 - **Style:** Tailwind CSS + CSS variables.
 
 **Style Rules:**
+
 - **Line Length:** 80 characters.
 - **Indentation:** 2 spaces.
 - **Naming:** `camelCase` for variables/functions, `PascalCase` for components/classes, `UPPER_SNAKE_CASE` for constants.
@@ -1578,10 +1671,11 @@ disallow_untyped_defs = true
 - **JSDoc:** Mandatory for exported functions and components.
 
 **Example (React Component):**
+
 ```typescript
-import React, { useState, useEffect } from 'react';
-import { Button } from '@/components/ui/button';
-import { UserService } from '@/services/user';
+import React, { useState, useEffect } from "react";
+import { Button } from "@/components/ui/button";
+import { UserService } from "@/services/user";
 
 const MAX_USERNAME_LENGTH = 50;
 
@@ -1636,13 +1730,14 @@ export function UserCard({
     <div className="p-4 border rounded-lg shadow">
       <h2 className="text-lg font-bold">{user.name}</h2>
       <p className="text-sm text-gray-600">{user.email}</p>
-      <Button onClick={() => handleNameChange('New Name')}>Edit</Button>
+      <Button onClick={() => handleNameChange("New Name")}>Edit</Button>
     </div>
   );
 }
 ```
 
 **Tailwind CSS with CSS Variables:**
+
 ```css
 /* globals.css */
 @layer base {
@@ -1666,19 +1761,20 @@ export function UserCard({
 ```
 
 **eslint.config.mjs:**
+
 ```javascript
 export default [
   {
-    files: ['**/*.ts', '**/*.tsx'],
+    files: ["**/*.ts", "**/*.tsx"],
     languageOptions: {
-      parser: '@typescript-eslint/parser',
-      parserOptions: { ecmaVersion: 'latest', sourceType: 'module' },
+      parser: "@typescript-eslint/parser",
+      parserOptions: { ecmaVersion: "latest", sourceType: "module" },
     },
     rules: {
-      'no-console': ['warn', { allow: ['warn', 'error'] }],
-      'no-debugger': 'error',
-      '@typescript-eslint/strict-boolean-expressions': 'error',
-      '@typescript-eslint/no-explicit-any': 'error',
+      "no-console": ["warn", { allow: ["warn", "error"] }],
+      "no-debugger": "error",
+      "@typescript-eslint/strict-boolean-expressions": "error",
+      "@typescript-eslint/no-explicit-any": "error",
     },
   },
 ];
@@ -1687,6 +1783,7 @@ export default [
 ### 7.3 Atomic Design for UI Components
 
 **Hierarchy:**
+
 - **Atoms:** Smallest, reusable units (Button, Input, Label, Icon).
 - **Molecules:** Combinations of atoms (SearchBar = Input + Button; Card = div + padding + border).
 - **Organisms:** Complex components (Form, Navigation, UserProfile).
@@ -1694,6 +1791,7 @@ export default [
 - **Pages:** Full pages with data.
 
 **File Structure:**
+
 ```
 components/
 ├── ui/                    # Atoms
@@ -1711,16 +1809,17 @@ components/
 ```
 
 **No Cross-Feature Imports:**
+
 ```typescript
 // ✅ GOOD: Components in feature A reference only their own components
 // features/auth/LoginForm.tsx
-import { Input } from '@/components/ui/input';
-import { Button } from '@/components/ui/button';
-import { AuthService } from '@/services/auth';
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import { AuthService } from "@/services/auth";
 
 // ❌ BAD: Feature A imports from feature B
 // features/auth/LoginForm.tsx
-import { UserProfile } from '@/components/features/profile'; // FORBIDDEN
+import { UserProfile } from "@/components/features/profile"; // FORBIDDEN
 ```
 
 ---
@@ -1732,6 +1831,7 @@ import { UserProfile } from '@/components/features/profile'; // FORBIDDEN
 **Lint → Test → Build → Deploy (in strict order)**
 
 **`.github/workflows/ci-cd.yml`:**
+
 ```yaml
 name: CI/CD Pipeline
 
@@ -1755,8 +1855,8 @@ jobs:
       - name: Set up Python
         uses: actions/setup-python@v4
         with:
-          python-version: '3.12'
-          cache: 'pip'
+          python-version: "3.12"
+          cache: "pip"
 
       - name: Install dependencies
         run: pip install -r requirements-dev.txt
@@ -1789,8 +1889,8 @@ jobs:
       - name: Set up Python
         uses: actions/setup-python@v4
         with:
-          python-version: '3.12'
-          cache: 'pip'
+          python-version: "3.12"
+          cache: "pip"
 
       - name: Install dependencies
         run: pip install -r requirements-dev.txt
@@ -1892,6 +1992,7 @@ jobs:
 All logs must include: `timestamp`, `level`, `service`, `request_id`, `message`, and context.
 
 **FastAPI Logging Middleware:**
+
 ```python
 import json
 import logging
@@ -1921,6 +2022,7 @@ class RequestIDMiddleware(BaseHTTPMiddleware):
 ```
 
 **Health Check Endpoint:**
+
 ```python
 @app.get("/health")
 async def health_check():
@@ -1949,6 +2051,7 @@ async def health_check():
 ```
 
 **Coverage Targets:**
+
 - **Critical domain logic:** 100% coverage.
 - **Application layer (use cases):** 90%+ coverage.
 - **API endpoints:** 80%+ coverage.
@@ -1958,6 +2061,7 @@ async def health_check():
 ### 9.2 TDD Test Examples
 
 **Unit Test (Domain Logic):**
+
 ```python
 def test_user_password_must_be_at_least_8_chars():
     """FR-001: User password validation."""
@@ -1983,6 +2087,7 @@ def test_user_creation_with_valid_password():
 ```
 
 **Integration Test (Use Case + Repository):**
+
 ```python
 def test_register_user_successfully(db: Session):
     """FR-001: Register user (integration test)."""
@@ -2009,6 +2114,7 @@ def test_register_duplicate_email_raises_error(db: Session):
 ```
 
 **API Integration Test:**
+
 ```python
 def test_register_endpoint_returns_201(client: TestClient):
     """FR-001: POST /api/v1/auth/register returns 201."""
@@ -2045,6 +2151,7 @@ def test_register_duplicate_email_returns_409(client: TestClient):
 ### 10.1 Cursor IDE Setup
 
 **Installation & Configuration:**
+
 1. Install Cursor from https://cursor.sh
 2. Install WSL2 backend extension for remote development.
 3. Configure extensions:
@@ -2055,6 +2162,7 @@ def test_register_duplicate_email_returns_409(client: TestClient):
    - Docker support
 
 **Cursor Settings (`settings.json`):**
+
 ```json
 {
   "python.linting.ruffEnabled": true,
@@ -2080,8 +2188,9 @@ def test_register_duplicate_email_returns_409(client: TestClient):
 ### 10.2 Local Development Environment (Docker Compose)
 
 **`docker-compose.yml` (Development):**
+
 ```yaml
-version: '3.9'
+version: "3.9"
 
 services:
   postgres:
@@ -2119,6 +2228,7 @@ volumes:
 ```
 
 **Start Development Environment:**
+
 ```bash
 # In WSL2 Ubuntu
 cd /path/to/project
@@ -2129,6 +2239,7 @@ docker-compose logs -f api
 ### 10.3 Git Workflow & Aliases
 
 **Essential Git Configuration:**
+
 ```bash
 git config --global user.name "Your Name"
 git config --global user.email "your.email@example.com"
@@ -2147,6 +2258,7 @@ git config --global pull.rebase true
 ```
 
 **Branch Management:**
+
 ```bash
 # Create feature branch from main
 git checkout main
@@ -2166,17 +2278,17 @@ git push origin feat/123-user-registration
 
 ## Appendix A: Technology Decision Matrix
 
-| Criterion | NextJS | Astro | Flutter | FastAPI | NodeJS | Strapi | GraphQL | REST |
-|---|---|---|---|---|---|---|---|---|
-| **Learning Curve** | Medium | Low | High | Low | Low | Medium | High | Low |
-| **Performance** | High (SSR) | Very High (static) | Very High (native) | High (async) | Medium-High | Medium | Medium (complex) | High |
-| **Team Size** | Small-Large | Small-Medium | Small-Medium | Small-Large | Small-Large | Small-Medium | Medium-Large | Small-Large |
-| **Scalability** | High | High (CDN) | High (native) | Very High | High | Medium-High | High (with caching) | High |
-| **Maturity** | Very High | High | Very High | High | Very High | Medium-High | High | Very High |
-| **Ecosystem** | Very Rich | Rich | Rich | Rich | Very Rich | Medium | Rich | Very Rich |
-| **Maintenance Burden** | Medium | Low | Medium | Medium | Medium-High | Medium | High | Low-Medium |
-| **Best For** | Web apps, SPA | Content sites | Mobile, desktop | APIs, microservices | Real-time, JS fullstack | Content CMS | API flexibility | Simple APIs, caching |
-| **Worst For** | Static sites | Complex interactions | Simple web | Heavy UI | CPU tasks | Custom logic | Simple endpoints | Complex queries |
+| Criterion              | NextJS        | Astro                | Flutter            | FastAPI             | NodeJS                  | Strapi       | GraphQL             | REST                 |
+| ---------------------- | ------------- | -------------------- | ------------------ | ------------------- | ----------------------- | ------------ | ------------------- | -------------------- |
+| **Learning Curve**     | Medium        | Low                  | High               | Low                 | Low                     | Medium       | High                | Low                  |
+| **Performance**        | High (SSR)    | Very High (static)   | Very High (native) | High (async)        | Medium-High             | Medium       | Medium (complex)    | High                 |
+| **Team Size**          | Small-Large   | Small-Medium         | Small-Medium       | Small-Large         | Small-Large             | Small-Medium | Medium-Large        | Small-Large          |
+| **Scalability**        | High          | High (CDN)           | High (native)      | Very High           | High                    | Medium-High  | High (with caching) | High                 |
+| **Maturity**           | Very High     | High                 | Very High          | High                | Very High               | Medium-High  | High                | Very High            |
+| **Ecosystem**          | Very Rich     | Rich                 | Rich               | Rich                | Very Rich               | Medium       | Rich                | Very Rich            |
+| **Maintenance Burden** | Medium        | Low                  | Medium             | Medium              | Medium-High             | Medium       | High                | Low-Medium           |
+| **Best For**           | Web apps, SPA | Content sites        | Mobile, desktop    | APIs, microservices | Real-time, JS fullstack | Content CMS  | API flexibility     | Simple APIs, caching |
+| **Worst For**          | Static sites  | Complex interactions | Simple web         | Heavy UI            | CPU tasks               | Custom logic | Simple endpoints    | Complex queries      |
 
 ---
 
@@ -2297,6 +2409,13 @@ git commit -m "chore: initialize nextjs project"
 
 ---
 
+## Appendix C: External References
+
+- **[Task Tracker Specification](./Task-Tracker-Spec.md)**: The authoritative specification for the UAOS Task Tracker, including visual legend, maintenance protocols, and activation logic.
+- **[Reference Implementation: Insightify](./Reference-Implementation-Insightify.md)**: A complete, real-world case study demonstrating these blueprint principles in action (Requirements, Plan, ADRs, etc.).
+
+---
+
 ## Final Notes
 
 **This blueprint is the Constitution of your software development practice.** Every project, service, and tool must adhere to it. When the blueprint needs to evolve:
@@ -2307,11 +2426,13 @@ git commit -m "chore: initialize nextjs project"
 4. **Communicate** the change to all teams.
 
 **Version Control for This Blueprint:**
+
 - Keep this document in your repository's `docs/BLUEPRINT.md` or similar.
 - Version it (e.g., v2.0.0 → v2.1.0 when adding new sections).
 - Reference specific sections in ADRs.
 
 **Enforcement:**
+
 - **CI/CD pipelines** enforce Lint → Test → Build → Deploy gates.
 - **Code reviews** check adherence to architecture patterns.
 - **ADRs** record deviations and decisions.
